@@ -1,0 +1,95 @@
+const r = require("raylib");
+const game = require("./game");
+
+const running = () => {
+    return !r.WindowShouldClose();
+};
+
+const setup = () => {
+    const screen = {
+        width: 650,
+        height: 650,
+        title: "TIC TAC TOE",
+    };
+
+    const world = {
+        board: ["", "", "", "", "", "", "", "", ""],
+        currentPlayer: "X",
+        gameOver: false,
+        winner: "",
+    };
+
+    r.SetTraceLogLevel(r.LOG_NONE);
+    r.InitWindow(screen.width, screen.height, screen.title);
+    r.SetTargetFPS(60);
+
+    return world;
+};
+
+const update = (world) => {
+    if (world.gameOver) return;
+
+    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+        const mouse = r.GetMousePosition();
+
+        const col = Math.floor((mouse.x - 150) / 150);
+        const row = Math.floor((mouse.y - 120) / 150);
+
+        if (row < 0 || row > 2 || col < 0 || col > 2) {
+            return;
+        }
+
+        const index = row * 3 + col;
+
+        if (world.board[index] !== "") return;
+
+        world.board[index] = world.currentPlayer;
+
+        if (game.checkWinner(world.board, world.currentPlayer)) {
+            world.gameOver = true;
+            world.winner = world.currentPlayer;
+        } else if (game.checkDraw(world.board)) {
+            world.gameOver = true;
+            world.winner = "Draw";
+        } else {
+            world.currentPlayer = world.currentPlayer === "X" ? "O" : "X";
+        }
+    }
+};
+
+const draw = (world) => {
+    r.BeginDrawing();
+    r.ClearBackground(r.RAYWHITE);
+
+    r.DrawLine(250, 120, 250, 570, r.BLACK);
+    r.DrawLine(400, 120, 400, 570, r.BLACK);
+
+    r.DrawLine(100, 250, 560, 250, r.BLACK);
+    r.DrawLine(100, 400, 560, 400, r.BLACK);
+
+    game.drawSymbols(world.board);
+
+    if (world.gameOver) {
+        if (world.winner === "Draw") {
+            r.DrawText("Game Draw!", 200, 40, 40, r.GRAY);
+        } else {
+            r.DrawText(world.winner + " Wins!", 220, 40, 40, r.GREEN);
+        }
+    } else {
+        r.DrawText("Turn: " + world.currentPlayer, 220, 40, 40, r.BLACK);
+    }
+
+    r.EndDrawing();
+};
+
+const teardown = () => {
+    r.CloseWindow();
+};
+
+module.exports = {
+    setup,
+    running,
+    update,
+    draw,
+    teardown,
+};
