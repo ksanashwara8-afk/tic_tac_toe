@@ -62,10 +62,10 @@ const draw = (world) => {
     r.ClearBackground(r.RAYWHITE);
 
     r.DrawLine(250, 120, 250, 570, r.BLACK);
-    r.DrawLine(400, 120, 400, 570, r.BLACK);
+    r.DrawLine(430, 120, 430, 570, r.BLACK);
 
-    r.DrawLine(100, 250, 560, 250, r.BLACK);
-    r.DrawLine(100, 400, 560, 400, r.BLACK);
+    r.DrawLine(100, 250, 580, 250, r.BLACK);
+    r.DrawLine(100, 400, 580, 400, r.BLACK);
 
     game.drawSymbols(world.board);
 
