@@ -1,11 +1,7 @@
 const r = require("raylib");
 const game = require("./game");
 
-const running = () => {
-    return !r.WindowShouldClose();
-};
-
-const setup = () => {
+const create = () => {
     const screen = {
         width: 650,
         height: 650,
@@ -23,73 +19,71 @@ const setup = () => {
     r.InitWindow(screen.width, screen.height, screen.title);
     r.SetTargetFPS(60);
 
-    return world;
-};
+    const update = () => {
+        if (world.gameOver) return;
 
-const update = (world) => {
-    if (world.gameOver) return;
+        if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+            const mouse = r.GetMousePosition();
 
-    if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
-        const mouse = r.GetMousePosition();
+            const col = Math.floor((mouse.x - 150) / 150);
+            const row = Math.floor((mouse.y - 120) / 150);
 
-        const col = Math.floor((mouse.x - 150) / 150);
-        const row = Math.floor((mouse.y - 120) / 150);
+            if (row < 0 || row > 2 || col < 0 || col > 2) {
+                return;
+            }
 
-        if (row < 0 || row > 2 || col < 0 || col > 2) {
-            return;
+            const index = row * 3 + col;
+
+            if (world.board[index] !== "") return;
+
+            world.board[index] = world.currentPlayer;
+
+            if (game.checkWinner(world.board, world.currentPlayer)) {
+                world.gameOver = true;
+                world.winner = world.currentPlayer;
+            } else if (game.checkDraw(world.board)) {
+                world.gameOver = true;
+                world.winner = "Draw";
+            } else {
+                world.currentPlayer = world.currentPlayer === "X" ? "O" : "X";
+            }
         }
+    };
 
-        const index = row * 3 + col;
+    const draw = () => {
+        r.BeginDrawing();
+        r.ClearBackground(r.RAYWHITE);
 
-        if (world.board[index] !== "") return;
+        r.DrawLine(250, 120, 250, 570, r.BLACK);
+        r.DrawLine(430, 120, 430, 570, r.BLACK);
 
-        world.board[index] = world.currentPlayer;
+        r.DrawLine(100, 250, 580, 250, r.BLACK);
+        r.DrawLine(100, 400, 580, 400, r.BLACK);
 
-        if (game.checkWinner(world.board, world.currentPlayer)) {
-            world.gameOver = true;
-            world.winner = world.currentPlayer;
-        } else if (game.checkDraw(world.board)) {
-            world.gameOver = true;
-            world.winner = "Draw";
+        game.drawSymbols(world.board);
+
+        if (world.gameOver) {
+            if (world.winner === "Draw") {
+                r.DrawText("Game Draw!", 200, 40, 40, r.GRAY);
+            } else {
+                r.DrawText(world.winner + " Wins!", 220, 40, 40, r.GREEN);
+            }
         } else {
-            world.currentPlayer = world.currentPlayer === "X" ? "O" : "X";
+            r.DrawText("Turn: " + world.currentPlayer, 220, 40, 40, r.BLACK);
         }
-    }
-};
 
-const draw = (world) => {
-    r.BeginDrawing();
-    r.ClearBackground(r.RAYWHITE);
+        r.EndDrawing();
+    };
 
-    r.DrawLine(250, 120, 250, 570, r.BLACK);
-    r.DrawLine(430, 120, 430, 570, r.BLACK);
+    const running = () => !r.WindowShouldClose();
 
-    r.DrawLine(100, 250, 580, 250, r.BLACK);
-    r.DrawLine(100, 400, 580, 400, r.BLACK);
+    const teardown = () => {
+        r.CloseWindow();
+    };
 
-    game.drawSymbols(world.board);
-
-    if (world.gameOver) {
-        if (world.winner === "Draw") {
-            r.DrawText("Game Draw!", 200, 40, 40, r.GRAY);
-        } else {
-            r.DrawText(world.winner + " Wins!", 220, 40, 40, r.GREEN);
-        }
-    } else {
-        r.DrawText("Turn: " + world.currentPlayer, 220, 40, 40, r.BLACK);
-    }
-
-    r.EndDrawing();
-};
-
-const teardown = () => {
-    r.CloseWindow();
+    return { running, update, draw, teardown };
 };
 
 module.exports = {
-    setup,
-    running,
-    update,
-    draw,
-    teardown,
+    create,
 };
