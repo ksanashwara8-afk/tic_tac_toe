@@ -11,8 +11,6 @@ const create = () => {
         winner: "",
     };
 
-    const players = { X: "O", O: "X" };
-
     r.SetTraceLogLevel(r.LOG_NONE);
     r.InitWindow(screen.width, screen.height, screen.title);
     r.SetTargetFPS(screen.fps);
