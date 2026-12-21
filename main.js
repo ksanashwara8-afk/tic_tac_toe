@@ -1,4 +1,4 @@
-const board = require("./board.js");
+const board = require("./game.js");
 
 const main = () => {
     const world = board.create();

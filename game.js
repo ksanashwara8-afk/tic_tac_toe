@@ -1,47 +1,90 @@
 const r = require("raylib");
+const game = require("./board");
 
-const checkWinner = (board, player) => {
-    const winPatterns = [
-        [0, 1, 2],
-        [3, 4, 5],
-        [6, 7, 8],
-        [0, 3, 6],
-        [1, 4, 7],
-        [2, 5, 8],
-        [0, 4, 8],
-        [2, 4, 6],
-    ];
+const create = () => {
+    const screen = {
+        width: 650,
+        height: 650,
+        title: "TIC TAC TOE",
+        fps: 60,
+    };
 
-    for (const pattern of winPatterns) {
-        const [a, b, c] = pattern;
+    const world = {
+        board: ["", "", "", "", "", "", "", "", ""],
+        currentPlayer: "X",
+        gameOver: false,
+        winner: "",
+    };
 
-        if (board[a] === player && board[b] === player && board[c] === player) {
-            return true;
+    r.SetTraceLogLevel(r.LOG_NONE);
+    r.InitWindow(screen.width, screen.height, screen.title);
+    r.SetTargetFPS(screen.fps);
+
+    const update = () => {
+        if (world.gameOver) return;
+
+        if (r.IsMouseButtonPressed(r.MOUSE_BUTTON_LEFT)) {
+            const mouse = r.GetMousePosition();
+
+            const col = Math.floor((mouse.x - 100) / 150);
+            const row = Math.floor((mouse.y - 100) / 150);
+
+            if (row < 0 || row > 2 || col < 0 || col > 2) {
+                return;
+            }
+
+            const index = row * 3 + col;
+
+            if (world.board[index] !== "") return;
+
+            world.board[index] = world.currentPlayer;
+
+            if (game.checkWinner(world.board, world.currentPlayer)) {
+                world.gameOver = true;
+                world.winner = world.currentPlayer;
+            } else if (game.checkDraw(world.board)) {
+                world.gameOver = true;
+                world.winner = "Draw";
+            } else {
+                world.currentPlayer = world.currentPlayer === "X" ? "O" : "X";
+            }
         }
-    }
-    return false;
-};
+    };
 
-const checkDraw = (board) => board.every((cell) => cell !== "");
+    const draw = () => {
+        r.BeginDrawing();
+        r.ClearBackground(r.RAYWHITE);
 
-const drawSymbols = (board) => {
-    for (let i = 0; i < 9; i++) {
-        if (board[i] === "") continue;
+        r.DrawLine(250, 120, 250, 570, r.BLACK);
+        r.DrawLine(430, 120, 430, 570, r.BLACK);
 
-        const row = Math.floor(i / 3);
-        const col = i % 3;
+        r.DrawLine(100, 250, 580, 250, r.BLACK);
+        r.DrawLine(100, 400, 580, 400, r.BLACK);
 
-        const x = 170 + col * 150;
-        const y = 140 + row * 150;
+        game.drawSymbols(world.board);
 
-        const color = board[i] === "X" ? r.RED : r.BLUE;
+        if (world.gameOver) {
+            if (world.winner === "Draw") {
+                r.DrawText("Game Draw!", 200, 40, 40, r.GRAY);
+            } else {
+                r.DrawText(world.winner + " Wins!", 220, 40, 40, r.GREEN);
+            }
+        } else {
+            r.DrawText("Turn: " + world.currentPlayer, 220, 40, 40, r.BLACK);
+        }
 
-        r.DrawText(board[i], x, y, 80, color);
-    }
+        r.EndDrawing();
+    };
+
+    const running = () => !r.WindowShouldClose();
+
+    const teardown = () => {
+        r.CloseWindow();
+    };
+
+    return { running, update, draw, teardown };
 };
 
 module.exports = {
-    checkWinner,
-    checkDraw,
-    drawSymbols,
+    create,
 };
