@@ -44,7 +44,7 @@ const create = () => {
         updateWinner();
 
         if (!world.gameOver) {
-            world.currentPlayer = players[world.currentPlayer];
+            world.currentPlayer = world.currentPlayer === "X" ? "O" : "X";
         }
     };
 
